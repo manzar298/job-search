@@ -1,0 +1,17 @@
+{
+  "name": "career-one-stop",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "workers/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace apps/web run dev",
+    "dev:api": "npm --workspace apps/api run dev",
+    "build": "npm run -ws build",
+    "lint": "npm run -ws lint",
+    "seed": "npm --workspace apps/api run seed"
+  }
+}

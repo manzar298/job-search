@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  website     String?
+  headquarters String?
+  jobs        Job[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model JobSource {
+  id          String   @id @default(cuid())
+  name        String
+  type        String
+  baseUrl     String
+  trustScore  Int      @default(75)
+  isActive    Boolean  @default(true)
+  crawlRuns   CrawlRun[]
+  jobs        Job[]
+}
+
+model Job {
+  id                       String   @id @default(cuid())
+  canonicalId              String   @unique
+  sourceJobId              String?
+  title                    String
+  description              String
+  country                  String
+  timezone                 String
+  remoteScope              String
+  employmentType           String
+  salaryMin                Int?
+  salaryMax                Int?
+  currency                 String?
+  remoteViabilityScore     Int
+  applyConfidenceScore     Int
+  freshnessVerifiedAt      DateTime
+  expiresAt                DateTime?
+  isActive                 Boolean  @default(true)
+  isArchived               Boolean  @default(false)
+  deletedAt                DateTime?
+  companyId                String
+  sourceId                 String
+  company                  Company  @relation(fields: [companyId], references: [id])
+  source                   JobSource @relation(fields: [sourceId], references: [id])
+  snapshots                JobSnapshot[]
+  validations              ApplyLinkValidation[]
+  aiMatchResults           AIMatchResult[]
+  savedBy                  SavedJob[]
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  @@index([title, country])
+  @@index([isActive, freshnessVerifiedAt])
+}
+
+model ApplyLinkValidation {
+  id             String   @id @default(cuid())
+  jobId          String
+  applyUrl       String
+  status         String
+  statusCode     Int?
+  redirectedUrl  String?
+  titleMatch     Boolean  @default(false)
+  companyMatch   Boolean  @default(false)
+  locationMatch  Boolean  @default(false)
+  notes          String?
+  checkedAt      DateTime @default(now())
+  job            Job      @relation(fields: [jobId], references: [id])
+
+  @@index([jobId, checkedAt])
+}
+
+model JobSnapshot {
+  id            String   @id @default(cuid())
+  jobId         String
+  payloadJson   Json
+  hash          String
+  capturedAt    DateTime @default(now())
+  job           Job      @relation(fields: [jobId], references: [id])
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  fullName       String?
+  hashedPassword String?
+  savedJobs      SavedJob[]
+  resumes        Resume[]
+  preference     CandidatePreference?
+  createdAt      DateTime @default(now())
+}
+
+model SavedJob {
+  id        String   @id @default(cuid())
+  userId    String
+  jobId     String
+  savedAt   DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  job       Job      @relation(fields: [jobId], references: [id])
+
+  @@unique([userId, jobId])
+}
+
+model Resume {
+  id          String   @id @default(cuid())
+  userId       String
+  storageKey   String
+  parsedText   String?
+  uploadedAt   DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id])
+}
+
+model CandidatePreference {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  roleKeywords      String[]
+  countries         String[]
+  timezoneOffset    String
+  asyncOnly         Boolean  @default(false)
+  visaSponsorship   Boolean  @default(false)
+  salaryExpectation Int?
+  user              User     @relation(fields: [userId], references: [id])
+}
+
+model AIMatchResult {
+  id           String   @id @default(cuid())
+  userId       String
+  jobId        String
+  fitScore     Int
+  explanation  String
+  skillGap     String[]
+  provider     String
+  model        String
+  generatedAt  DateTime @default(now())
+  job          Job      @relation(fields: [jobId], references: [id])
+}
+
+model CrawlRun {
+  id             String   @id @default(cuid())
+  sourceId        String
+  startedAt       DateTime @default(now())
+  completedAt     DateTime?
+  jobsFetched     Int      @default(0)
+  jobsUpserted    Int      @default(0)
+  failures        Int      @default(0)
+  source          JobSource @relation(fields: [sourceId], references: [id])
+}
+
+model SourceHealth {
+  id                  String   @id @default(cuid())
+  sourceId            String
+  runDate             DateTime @default(now())
+  successRate         Float
+  averageLatencyMs    Int
+  errorRate           Float
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  role         String
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  actorType      String
+  actorId        String
+  action         String
+  targetType     String
+  targetId       String
+  metadataJson   Json?
+  createdAt      DateTime @default(now())
+
+  @@index([targetType, targetId])
+}
