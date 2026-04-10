@@ -1,0 +1,12 @@
+{
+  "name": "@career-one-stop/ai",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@career-one-stop/types": "1.0.0"
+  },
+  "scripts": {
+    "build": "echo build-skip"
+  }
+}

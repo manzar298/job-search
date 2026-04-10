@@ -1,0 +1,16 @@
+{
+  "name": "@career-one-stop/ingestion-worker",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@career-one-stop/config": "1.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.16.5",
+    "typescript": "^5.6.2"
+  }
+}
